@@ -1,25 +1,42 @@
 # Aanscharius home dashboard
 
+**Current structure:** [2026121702](./structure-2026121702.md) and its
+[configuration](./structure-2026121702.json) supersede the original examples
+below. The landing page now starts with Huis, Tuinhuis and Buitenhuis.
+Use the dated revision process instead of editing `home.json` independently.
+
 Start at **aanscharius.com**. Choose a function to see it across the home,
 or choose a room to narrow the view. For example, **Thuis > Verlichting**
 lists lighting by room. **Thuis > Tuinhuis > Verlichting** opens just the
 workshop lighting. Neither tap switches anything on.
 
-This is the specification for the future **Instellingen** screen, not a
-running dashboard. [home.json](./home.json) is the single editable configuration.
+The public preview implements navigation only. **Instellingen**, device
+connections and inventory access are not enabled. [home.json](./home.json) is the active configuration.
 [home.schema.json](./home.schema.json) describes its structure for VS Code and
-the future save service. No controller, domain or deployment is configured here.
+the future save service.
+
+## Cloudflare Workers Builds
+
+Connect `jeedee23/degraeve-home`, branch `main`, project `degraeve-home`.
+Use the repository root, build command `node build.mjs` (Node 22.14 or newer)
+and deploy command `npx wrangler deploy`. Only generated `dist` assets are served.
+Test the workers.dev address first. After approval, add `aanscharius.com`
+under Settings > Domains & Routes > Custom Domain. Leave `www` unchanged.
+Pushes to `main` trigger builds once the GitHub connection is enabled.
+The public preview displays room and function names. Before adding private
+data or controls, protect all entry points including preview URLs with Access.
 
 ## Starting layout
 
 | Landing page | Buttons in display order |
 | --- | --- |
 | Thuis | Tuinhuis, Verlichting, Verwarming, Koeling, Zonnepanelen, Batterij, Ladenbeheer |
-| Tuinhuis | Ladenbeheer, Verlichting, Verwarming, Compressor, Laser, CNC |
+| Tuinhuis | Werkplaats, Verlichting, Verwarming, Compressor, Laser, CNC |
+| Tuinhuis > Werkplaats | Ladenbeheer |
 
-Both **Ladenbeheer** buttons use one link to the existing drawer app.
-Changing its URL once updates both. The inventory, login and USB printing
-stay in that app. Open it in a separate tab so the dashboard stays available.
+Both **Ladenbeheer** buttons open the same section of this website at
+`/werkplaats-tuinhuis/ladenbeheer` in the current tab. It shares family sign-in and navigation.
+Its PC-first layout accommodates inventory editing and USB printing.
 
 Keep **Thuis**, **Terug** and, for authorized editors, **Instellingen** in
 the header, outside the configurable tile list. Even an empty page must have
@@ -41,6 +58,7 @@ No settings change should issue a device command.
 | Functies | `functions` holds each `label` and the selected `areas`. An empty list means a home-wide function, not every room. Offer **Nieuwe functie** alongside existing choices for custom entries. |
 | Knoppen | `tiles` defines the `type`, `target` and `icon` once. Inherit the target's label. `visible` defaults to true; false hides all placements. Optional `roles` narrows who can see the tile. Select several destination pages or create a new one. |
 | Koppelingen | `integrations` stores a display `label` and an HTTPS `url` for each external app. Allow testing the link separately from saving it. Never store credentials or private access tokens in a URL. |
+| Toepassingen | `applications` defines each internal section by `label`, site-relative `path` and preferred `format` (`phone` or `pc`). Layout does not determine hosting or access. |
 | Toegang | `access.viewRoles` permits viewing and `settingsRoles` permits editing. The example gives admin and viewer access to pages, but only admin can change settings. These are proposed roles, not user accounts. |
 | Beheer | Show the saved revision, export JSON, import into a draft, compare versions and restore a previous revision. `version` identifies the data format, not the save revision. Reject unknown versions rather than guessing. |
 
@@ -53,6 +71,7 @@ No settings change should issue a device command.
 | `function` | `functions` | Open the room-specific view or the overview of assigned rooms. |
 | `status` | `functions` | Show a read-only detail view, including last update time. |
 | `link` | `integrations` | Open the external HTTPS destination. |
+| `application` | `applications` | Navigate within the site, keeping Start and Terug available. |
 
 Pages not assigned to an area are overview pages. Determine context from
 the page itself, including on direct visits. Unconnected functions show

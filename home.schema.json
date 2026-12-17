@@ -7,6 +7,7 @@
   "properties": {
     "$schema": { "enum": ["./home.schema.json"] },
     "version": { "enum": [1] },
+    "structure": { "type": "string", "pattern": "^[0-9]{10}$" },
     "site": {
       "type": "object", "additionalProperties": false,
       "required": ["title", "domain", "language"],
@@ -55,7 +56,18 @@
         "type": "object", "additionalProperties": false, "required": ["label", "areas"],
         "properties": {
           "label": { "$ref": "#/definitions/label" },
-          "areas": { "$ref": "#/definitions/ids" }
+          "areas": { "$ref": "#/definitions/ids" },
+          "controls": {
+            "type": "array", "uniqueItems": true,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["label", "type"],
+              "properties": {
+                "label": { "$ref": "#/definitions/label" },
+                "type": { "enum": ["toggle", "brightness"] }
+              }
+            }
+          }
         }
       } }
     },
@@ -64,11 +76,22 @@
       "patternProperties": { "^[a-z][a-z0-9-]*$": {
         "type": "object", "additionalProperties": false, "required": ["type", "target", "icon"],
         "properties": {
-          "type": { "enum": ["area", "page", "function", "status", "link"] },
+          "type": { "enum": ["area", "page", "function", "status", "link", "application"] },
           "target": { "$ref": "#/definitions/id" },
           "icon": { "$ref": "#/definitions/id" },
           "visible": { "type": "boolean" },
           "roles": { "$ref": "#/definitions/roles" }
+        }
+      } }
+    },
+    "applications": {
+      "type": "object", "additionalProperties": false,
+      "patternProperties": { "^[a-z][a-z0-9-]*$": {
+        "type": "object", "additionalProperties": false, "required": ["label", "path", "format"],
+        "properties": {
+          "label": { "$ref": "#/definitions/label" },
+          "path": { "type": "string", "pattern": "^(/[a-z][a-z0-9-]*)+$" },
+          "format": { "enum": ["phone", "pc"] }
         }
       } }
     },
@@ -78,6 +101,7 @@
         "type": "object", "additionalProperties": false, "required": ["label", "url"],
         "properties": {
           "label": { "$ref": "#/definitions/label" },
+          "format": { "enum": ["phone", "pc"], "default": "phone" },
           "url": { "type": "string", "format": "uri", "pattern": "^https://[^/?#@\\s]+([/?#][^\\s]*)?$" }
         }
       } }
@@ -85,6 +109,8 @@
     "access": {
       "type": "object", "additionalProperties": false, "required": ["viewRoles", "settingsRoles"],
       "properties": {
+        "provider": { "enum": ["cloudflare-access"] },
+        "audience": { "enum": ["family"] },
         "viewRoles": { "$ref": "#/definitions/roles" },
         "settingsRoles": { "$ref": "#/definitions/roles" }
       }

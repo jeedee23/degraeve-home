@@ -1,0 +1,8 @@
+{
+  "name": "degraeve-home",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash"
+  }
+}

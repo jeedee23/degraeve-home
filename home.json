@@ -1,6 +1,7 @@
 {
   "$schema": "./home.schema.json",
   "version": 1,
+  "structure": "2026121702",
   "site": {
     "title": "Aanscharius",
     "domain": "aanscharius.com",
@@ -9,7 +10,7 @@
   "preferences": {
     "startPage": "home",
     "theme": "system",
-    "tileSize": "large",
+    "tileSize": "medium",
     "touchKeyboard": true,
     "idleReturnMinutes": 0,
     "temperatureUnit": "C",
@@ -17,21 +18,51 @@
   },
   "pages": {
     "home": {
-      "label": "Thuis",
-      "tiles": ["tuinhuis", "lighting", "heating", "cooling", "solar", "battery", "drawers"]
+      "label": "Start",
+      "tiles": ["huis", "tuinhuis", "buitenhuis", "living-light", "solar", "battery", "drawers"]
+    },
+    "huis": {
+      "label": "Huis",
+      "tiles": ["living", "heating", "cooling", "solar", "battery"]
+    },
+    "living": {
+      "label": "Living",
+      "tiles": ["living-light"]
     },
     "tuinhuis": {
       "label": "Tuinhuis",
-      "tiles": ["drawers", "lighting", "heating", "compressor", "laser", "cnc"]
+      "tiles": ["werkplaats-tuinhuis", "lighting", "heating", "compressor", "laser", "cnc"]
+    },
+    "werkplaats-tuinhuis": {
+      "label": "Werkplaats",
+      "tiles": ["drawers"]
+    },
+    "buitenhuis": {
+      "label": "Buitenhuis",
+      "tiles": []
     }
   },
   "areas": {
-    "tuinhuis": { "label": "Tuinhuis", "page": "tuinhuis" }
+    "huis": { "label": "Huis", "page": "huis" },
+    "living": { "label": "Living", "page": "living" },
+    "tuinhuis": { "label": "Tuinhuis", "page": "tuinhuis" },
+    "werkplaats-tuinhuis": { "label": "Werkplaats", "page": "werkplaats-tuinhuis" },
+    "buitenhuis": { "label": "Buitenhuis", "page": "buitenhuis" }
   },
   "functions": {
+    "living-light": {
+      "label": "Living licht",
+      "areas": ["living"],
+      "controls": [
+        { "type": "toggle", "label": "Plafond" },
+        { "type": "brightness", "label": "Plafond" },
+        { "type": "toggle", "label": "Sfeerlicht" },
+        { "type": "brightness", "label": "Sfeerlicht" }
+      ]
+    },
     "lighting": { "label": "Verlichting", "areas": ["tuinhuis"] },
-    "heating": { "label": "Verwarming", "areas": ["tuinhuis"] },
-    "cooling": { "label": "Koeling", "areas": [] },
+    "heating": { "label": "Verwarming", "areas": ["huis", "tuinhuis"] },
+    "cooling": { "label": "Koeling", "areas": ["huis"] },
     "solar": { "label": "Zonnepanelen", "areas": [] },
     "battery": { "label": "Batterij", "areas": [] },
     "compressor": { "label": "Compressor", "areas": ["tuinhuis"] },
@@ -39,8 +70,13 @@
     "cnc": { "label": "CNC", "areas": ["tuinhuis"] }
   },
   "tiles": {
-    "tuinhuis": { "type": "area", "target": "tuinhuis", "icon": "house" },
-    "drawers": { "type": "link", "target": "drawers", "icon": "archive" },
+    "huis": { "type": "area", "target": "huis", "icon": "house" },
+    "tuinhuis": { "type": "area", "target": "tuinhuis", "icon": "shed" },
+    "werkplaats-tuinhuis": { "type": "area", "target": "werkplaats-tuinhuis", "icon": "tools" },
+    "buitenhuis": { "type": "area", "target": "buitenhuis", "icon": "tree" },
+    "living": { "type": "area", "target": "living", "icon": "sofa" },
+    "living-light": { "type": "function", "target": "living-light", "icon": "bulb" },
+    "drawers": { "type": "application", "target": "drawers", "icon": "archive" },
     "lighting": { "type": "function", "target": "lighting", "icon": "bulb" },
     "heating": { "type": "function", "target": "heating", "icon": "thermometer" },
     "cooling": { "type": "function", "target": "cooling", "icon": "snowflake" },
@@ -50,10 +86,17 @@
     "laser": { "type": "function", "target": "laser", "icon": "laser" },
     "cnc": { "type": "function", "target": "cnc", "icon": "mill" }
   },
-  "integrations": {
-    "drawers": { "label": "Ladenbeheer", "url": "https://niimbot-labels.johan-351.workers.dev/" }
+  "integrations": {},
+  "applications": {
+    "drawers": {
+      "label": "Ladenbeheer",
+      "format": "pc",
+      "path": "/werkplaats-tuinhuis/ladenbeheer"
+    }
   },
   "access": {
+    "provider": "cloudflare-access",
+    "audience": "family",
     "viewRoles": ["admin", "viewer"],
     "settingsRoles": ["admin"]
   }
