@@ -5,6 +5,9 @@
 below. The landing page now starts with Huis, Tuinhuis and Buitenhuis.
 Use the dated revision process instead of editing `home.json` independently.
 
+**Electronics and controls:** [Hardware and software baseline, revision 00](./electronics-controls-software-2026121700.md)
+describes the Pi 4, ESP32 master, Arduino Mega, satellites and first bench tests.
+
 Start at **aanscharius.com**. Choose a function to see it across the home,
 or choose a room to narrow the view. For example, **Thuis > Verlichting**
 lists lighting by room. **Thuis > Tuinhuis > Verlichting** opens just the
