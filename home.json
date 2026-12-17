@@ -1,7 +1,7 @@
 {
   "$schema": "./home.schema.json",
   "version": 1,
-  "structure": "2026121702",
+  "structure": "2026121703",
   "site": {
     "title": "Aanscharius",
     "domain": "aanscharius.com",
@@ -31,7 +31,7 @@
     },
     "tuinhuis": {
       "label": "Tuinhuis",
-      "tiles": ["werkplaats-tuinhuis", "lighting", "heating", "compressor", "laser", "cnc"]
+      "tiles": ["werkplaats-tuinhuis", "drawers", "lighting", "heating", "compressor", "laser", "cnc"]
     },
     "werkplaats-tuinhuis": {
       "label": "Werkplaats",
@@ -89,9 +89,11 @@
   "integrations": {},
   "applications": {
     "drawers": {
-      "label": "Ladenbeheer",
+      "label": "Ladekasten",
       "format": "pc",
-      "path": "/werkplaats-tuinhuis/ladenbeheer"
+      "path": "/tuinhuis/ladekasten",
+      "aliases": ["/werkplaats-tuinhuis/ladenbeheer"],
+      "redirect": "https://niimbot-labels.johan-351.workers.dev/"
     }
   },
   "access": {

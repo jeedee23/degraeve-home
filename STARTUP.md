@@ -1,7 +1,7 @@
 # Aanscharius home dashboard
 
-**Current structure:** [2026121702](./structure-2026121702.md) and its
-[configuration](./structure-2026121702.json) supersede the original examples
+**Current structure:** [2026121703](./structure-2026121703.md) and its
+[configuration](./structure-2026121703.json) supersede the original examples
 below. The landing page now starts with Huis, Tuinhuis and Buitenhuis.
 Use the dated revision process instead of editing `home.json` independently.
 
@@ -36,12 +36,13 @@ data or controls, protect all entry points including preview URLs with Access.
 
 | Landing page | Buttons in display order |
 | --- | --- |
-| Thuis | Tuinhuis, Verlichting, Verwarming, Koeling, Zonnepanelen, Batterij, Ladenbeheer |
-| Tuinhuis | Werkplaats, Verlichting, Verwarming, Compressor, Laser, CNC |
-| Tuinhuis > Werkplaats | Ladenbeheer |
+| Start | Huis, Tuinhuis, Buitenhuis, Living licht, Zonnepanelen, Batterij, Ladekasten |
+| Tuinhuis | Werkplaats, Ladekasten, Verlichting, Verwarming, Compressor, Laser, CNC |
+| Tuinhuis > Werkplaats | Ladekasten |
 
-Both **Ladenbeheer** buttons open the same section of this website at
-`/werkplaats-tuinhuis/ladenbeheer` in the current tab. It shares family sign-in and navigation.
+All **Ladekasten** buttons use `/tuinhuis/ladekasten`. The build generates
+Cloudflare redirects for this path and its old alias from `applications.drawers`.
+The existing drawer app still handles sign-in and inventory on its own domain.
 Its PC-first layout accommodates inventory editing and USB printing.
 
 Keep **Thuis**, **Terug** and, for authorized editors, **Instellingen** in

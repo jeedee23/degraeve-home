@@ -28,8 +28,10 @@ const icons = {
 };
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const output = new Map();
+const redirects = new Map();
+const internalPath = /^\/(?:[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*)?$/;
 function screen(route, label, body) {
-  assert(/^\/(?:[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*)?$/.test(route), `Invalid path: ${route}`);
+  assert(internalPath.test(route), `Invalid path: ${route}`);
   const heading = escape(label);
   const nav = route === '/'
     ? '<svg class="brand" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13"/><path d="M8 29 20 9l12 20M14 29l6-10 6 10"/></svg>'
@@ -53,8 +55,20 @@ function tile(id, page) {
     route = destination === 'home' ? '/' : `/${destination}`;
     label = type === 'area' ? home.areas[target].label : home.pages[target].label;
   } else if (type === 'application') {
-    ({ path: route, label } = home.applications[target]);
-    screen(route, label, '<p>Niet beschikbaar in de openbare versie.</p>');
+    const app = home.applications[target];
+    ({ path: route, label } = app);
+    if (app.redirect) {
+      const url = new URL(app.redirect);
+      assert(url.protocol === 'https:' && !url.username && !url.password && !/\s/.test(app.redirect),
+        `Invalid application redirect: ${target}`);
+      for (const path of [route, ...(app.aliases ?? [])]) {
+        assert(internalPath.test(path) && path !== '/', `Invalid application path: ${path}`);
+        assert(!redirects.has(path) || redirects.get(path) === url.href, `Conflicting redirect: ${path}`);
+        redirects.set(path, url.href);
+      }
+    } else {
+      screen(route, label, '<p>Niet beschikbaar in de openbare versie.</p>');
+    }
   } else {
     assert(['function', 'status'].includes(type), `Unsupported public tile: ${id}`);
     const fn = home.functions[target];
@@ -84,6 +98,11 @@ for (const [id, page] of Object.entries(home.pages)) {
 }
 
 mkdirSync('dist', { recursive: true });
+const rules = Array.from(redirects, ([path, destination]) => {
+  assert(!output.has(path), `Redirect conflicts with page: ${path}`);
+  return `${path} ${destination} 302\n`;
+});
+writeFileSync('dist/_redirects', rules.join(''));
 for (const file of readdirSync('dist', { recursive: true, withFileTypes: true })) {
   if (file.isFile() && (file.name.endsWith('.html') || file.name === 'style.css')) unlinkSync(join(file.parentPath, file.name));
 }

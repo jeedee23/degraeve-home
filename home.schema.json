@@ -90,9 +90,12 @@
         "type": "object", "additionalProperties": false, "required": ["label", "path", "format"],
         "properties": {
           "label": { "$ref": "#/definitions/label" },
-          "path": { "type": "string", "pattern": "^(/[a-z][a-z0-9-]*)+$" },
+          "path": { "$ref": "#/definitions/path" },
+          "aliases": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/path" } },
+          "redirect": { "type": "string", "format": "uri", "pattern": "^https://[^/?#@\\s]+([/?#][^\\s]*)?$" },
           "format": { "enum": ["phone", "pc"] }
-        }
+        },
+        "dependencies": { "aliases": ["redirect"] }
       } }
     },
     "integrations": {
@@ -117,6 +120,7 @@
     }
   },
   "definitions": {
+    "path": { "type": "string", "pattern": "^(/[a-z][a-z0-9-]*)+$" },
     "label": { "type": "string", "pattern": "\\S" },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/id" } },
