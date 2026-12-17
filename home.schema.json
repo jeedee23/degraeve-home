@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Aanscharius home settings v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "site", "preferences", "pages", "areas", "functions", "tiles", "integrations", "access"],
+  "properties": {
+    "$schema": { "enum": ["./home.schema.json"] },
+    "version": { "enum": [1] },
+    "site": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "domain", "language"],
+      "properties": {
+        "title": { "$ref": "#/definitions/label" },
+        "domain": { "type": "string", "format": "hostname" },
+        "language": { "enum": ["nl", "en"] }
+      }
+    },
+    "preferences": {
+      "type": "object", "additionalProperties": false,
+      "required": ["startPage", "theme", "tileSize", "touchKeyboard", "idleReturnMinutes", "temperatureUnit", "energyUnit"],
+      "properties": {
+        "startPage": { "$ref": "#/definitions/id" },
+        "theme": { "enum": ["system", "light", "dark"] },
+        "tileSize": { "enum": ["small", "medium", "large"] },
+        "touchKeyboard": { "type": "boolean" },
+        "idleReturnMinutes": { "type": "integer", "minimum": 0 },
+        "temperatureUnit": { "enum": ["C", "F"] },
+        "energyUnit": { "enum": ["Wh", "kWh"] }
+      }
+    },
+    "pages": {
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "patternProperties": { "^[a-z][a-z0-9-]*$": {
+        "type": "object", "additionalProperties": false, "required": ["label", "tiles"],
+        "properties": {
+          "label": { "$ref": "#/definitions/label" },
+          "tiles": { "$ref": "#/definitions/ids" }
+        }
+      } }
+    },
+    "areas": {
+      "type": "object", "additionalProperties": false,
+      "patternProperties": { "^[a-z][a-z0-9-]*$": {
+        "type": "object", "additionalProperties": false, "required": ["label", "page"],
+        "properties": {
+          "label": { "$ref": "#/definitions/label" },
+          "page": { "$ref": "#/definitions/id" }
+        }
+      } }
+    },
+    "functions": {
+      "type": "object", "additionalProperties": false,
+      "patternProperties": { "^[a-z][a-z0-9-]*$": {
+        "type": "object", "additionalProperties": false, "required": ["label", "areas"],
+        "properties": {
+          "label": { "$ref": "#/definitions/label" },
+          "areas": { "$ref": "#/definitions/ids" }
+        }
+      } }
+    },
+    "tiles": {
+      "type": "object", "additionalProperties": false,
+      "patternProperties": { "^[a-z][a-z0-9-]*$": {
+        "type": "object", "additionalProperties": false, "required": ["type", "target", "icon"],
+        "properties": {
+          "type": { "enum": ["area", "page", "function", "status", "link"] },
+          "target": { "$ref": "#/definitions/id" },
+          "icon": { "$ref": "#/definitions/id" },
+          "visible": { "type": "boolean" },
+          "roles": { "$ref": "#/definitions/roles" }
+        }
+      } }
+    },
+    "integrations": {
+      "type": "object", "additionalProperties": false,
+      "patternProperties": { "^[a-z][a-z0-9-]*$": {
+        "type": "object", "additionalProperties": false, "required": ["label", "url"],
+        "properties": {
+          "label": { "$ref": "#/definitions/label" },
+          "url": { "type": "string", "format": "uri", "pattern": "^https://[^/?#@\\s]+([/?#][^\\s]*)?$" }
+        }
+      } }
+    },
+    "access": {
+      "type": "object", "additionalProperties": false, "required": ["viewRoles", "settingsRoles"],
+      "properties": {
+        "viewRoles": { "$ref": "#/definitions/roles" },
+        "settingsRoles": { "$ref": "#/definitions/roles" }
+      }
+    }
+  },
+  "definitions": {
+    "label": { "type": "string", "pattern": "\\S" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/id" } },
+    "roles": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["admin", "viewer"] } }
+  }
+}

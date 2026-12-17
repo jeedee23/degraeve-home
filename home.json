@@ -1,0 +1,60 @@
+{
+  "$schema": "./home.schema.json",
+  "version": 1,
+  "site": {
+    "title": "Aanscharius",
+    "domain": "aanscharius.com",
+    "language": "nl"
+  },
+  "preferences": {
+    "startPage": "home",
+    "theme": "system",
+    "tileSize": "large",
+    "touchKeyboard": true,
+    "idleReturnMinutes": 0,
+    "temperatureUnit": "C",
+    "energyUnit": "kWh"
+  },
+  "pages": {
+    "home": {
+      "label": "Thuis",
+      "tiles": ["tuinhuis", "lighting", "heating", "cooling", "solar", "battery", "drawers"]
+    },
+    "tuinhuis": {
+      "label": "Tuinhuis",
+      "tiles": ["drawers", "lighting", "heating", "compressor", "laser", "cnc"]
+    }
+  },
+  "areas": {
+    "tuinhuis": { "label": "Tuinhuis", "page": "tuinhuis" }
+  },
+  "functions": {
+    "lighting": { "label": "Verlichting", "areas": ["tuinhuis"] },
+    "heating": { "label": "Verwarming", "areas": ["tuinhuis"] },
+    "cooling": { "label": "Koeling", "areas": [] },
+    "solar": { "label": "Zonnepanelen", "areas": [] },
+    "battery": { "label": "Batterij", "areas": [] },
+    "compressor": { "label": "Compressor", "areas": ["tuinhuis"] },
+    "laser": { "label": "Laser", "areas": ["tuinhuis"] },
+    "cnc": { "label": "CNC", "areas": ["tuinhuis"] }
+  },
+  "tiles": {
+    "tuinhuis": { "type": "area", "target": "tuinhuis", "icon": "house" },
+    "drawers": { "type": "link", "target": "drawers", "icon": "archive" },
+    "lighting": { "type": "function", "target": "lighting", "icon": "bulb" },
+    "heating": { "type": "function", "target": "heating", "icon": "thermometer" },
+    "cooling": { "type": "function", "target": "cooling", "icon": "snowflake" },
+    "solar": { "type": "status", "target": "solar", "icon": "sun" },
+    "battery": { "type": "status", "target": "battery", "icon": "battery" },
+    "compressor": { "type": "function", "target": "compressor", "icon": "air" },
+    "laser": { "type": "function", "target": "laser", "icon": "laser" },
+    "cnc": { "type": "function", "target": "cnc", "icon": "mill" }
+  },
+  "integrations": {
+    "drawers": { "label": "Ladenbeheer", "url": "https://niimbot-labels.johan-351.workers.dev/" }
+  },
+  "access": {
+    "viewRoles": ["admin", "viewer"],
+    "settingsRoles": ["admin"]
+  }
+}
