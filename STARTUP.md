@@ -17,6 +17,12 @@ the future save service.
 
 ## Cloudflare Workers Builds
 
+Run `node build.mjs` from the repository root. [index.html](./index.html) is
+the shared page template. The build inserts navigation and tiles from the
+active configuration, then copies [css/style.css](./css/style.css) and
+[jscript/navigation.js](./jscript/navigation.js). Preview `dist` with
+`npx wrangler dev`. Navigation links work without JavaScript.
+
 Connect `jeedee23/degraeve-home`, branch `main`, project `degraeve-home`.
 Use the repository root, build command `node build.mjs` (Node 22.14 or newer)
 and deploy command `npx wrangler deploy`. Only generated `dist` assets are served.

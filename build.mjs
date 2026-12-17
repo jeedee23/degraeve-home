@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 
 const source = readFileSync('home.json', 'utf8');
 const home = JSON.parse(source);
+const template = readFileSync('index.html', 'utf8');
 const latest = readdirSync('.').filter(name => /^structure-\d{10}\.json$/.test(name)).sort().at(-1);
 assert.equal(latest, `structure-${home.structure}.json`);
 assert(source === readFileSync(latest, 'utf8'), 'home.json must match the latest snapshot');
@@ -30,21 +31,12 @@ const output = new Map();
 function screen(route, label, body) {
   assert(/^\/(?:[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*)?$/.test(route), `Invalid path: ${route}`);
   const heading = escape(label);
-  const nav = route === '/' ? '' : '<nav><a id="back" href="/">Terug</a><a href="/">Start</a></nav>';
-  const html = `<!doctype html>
-<html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>${heading}</title><link rel="stylesheet" href="/style.css"></head>
-<body><main>${nav}<h1>${heading}</h1>${body}</main>
-<script>
-if (document.referrer && new URL(document.referrer).origin === location.origin) {
-  document.querySelector('#back')?.addEventListener('click', event => {
-    event.preventDefault();
-    history.back();
-  });
-}
-</script></body></html>`;
+  const nav = route === '/'
+    ? '<svg class="brand" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13"/><path d="M8 29 20 9l12 20M14 29l6-10 6 10"/></svg>'
+    : '<nav><a id="back" href="/"><span aria-hidden="true">‹</span> Terug</a><a href="/">Start</a></nav>';
+  const html = template.replaceAll('{{title}}', () => heading)
+    .replace('<!-- navigation -->', () => nav)
+    .replace('<!-- content -->', () => body);
   assert(!output.has(route) || output.get(route) === html, `Conflicting pages at ${route}`);
   output.set(route, html);
 }
@@ -77,23 +69,31 @@ function tile(id, page) {
     }).join('');
     screen(route, scope ? `${home.areas[scope].label} · ${label}` : label, `<p>Niet gekoppeld</p>${controls}`);
   }
-  return `<a class="tile" href="${route}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[icon] ?? icons.house}"/></svg><span>${escape(label)}</span></a>`;
+  return `<a class="tile" href="${route}"><svg class="icon ${escape(icon)}" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[icon] ?? icons.house}"/></svg><span>${escape(label)}</span></a>`;
 }
 
 for (const [id, page] of Object.entries(home.pages)) {
-  const cards = page.tiles.map(key => tile(key, id)).join('');
-  screen(id === 'home' ? '/' : `/${id}`, id === 'home' ? home.site.title : page.label,
-    cards ? `<div class="grid ${id === 'home' ? 'home' : ''}">${cards}</div>` : '<p>Nog geen functies.</p>');
+  const cards = page.tiles.map(key => tile(key, id));
+  if (id === 'home') {
+    const shortcuts = cards.slice(3).join('');
+    screen('/', home.site.title, `<div class="grid areas">${cards.slice(0, 3).join('')}</div>
+      ${shortcuts ? `<h2>Snelkoppelingen</h2><div class="grid">${shortcuts}</div>` : ''}`);
+  } else {
+    screen(`/${id}`, page.label, cards.some(Boolean) ? `<div class="grid">${cards.join('')}</div>` : '<p>Nog geen functies.</p>');
+  }
 }
 
 mkdirSync('dist', { recursive: true });
 for (const file of readdirSync('dist', { recursive: true, withFileTypes: true })) {
-  if (file.isFile() && file.name.endsWith('.html')) unlinkSync(join(file.parentPath, file.name));
+  if (file.isFile() && (file.name.endsWith('.html') || file.name === 'style.css')) unlinkSync(join(file.parentPath, file.name));
 }
 for (const [route, html] of output) {
   const file = join('dist', route === '/' ? 'index.html' : `${route.slice(1)}.html`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }
-copyFileSync('style.css', 'dist/style.css');
+for (const asset of ['css/style.css', 'jscript/navigation.js']) {
+  mkdirSync(join('dist', dirname(asset)), { recursive: true });
+  copyFileSync(asset, join('dist', asset));
+}
 console.log(`Generated ${output.size} public screens for ${home.structure}`);
